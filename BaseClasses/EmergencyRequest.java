@@ -1,7 +1,5 @@
 package com.aeropath.model;
 
-import aeropath;
-
 public class EmergencyRequest
 {
 
