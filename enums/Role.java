@@ -1,0 +1,3 @@
+package aeropath;
+
+public enum Role { ADMIN, DISPATCHER, MEDICAL_OFFICER, DRONE_OPERATOR, MAINTENANCE_STAFF }
