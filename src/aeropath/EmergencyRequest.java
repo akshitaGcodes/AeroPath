@@ -1,4 +1,4 @@
-package com.aeropath.model;
+package aeropath;
 
 public class EmergencyRequest
 {

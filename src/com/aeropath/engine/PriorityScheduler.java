@@ -1,6 +1,6 @@
 package com.aeropath.engine;
 
-import com.aeropath.model.EmergencyRequest;
+import aeropath.EmergencyRequest;
 import java.util.PriorityQueue;
 
 public class PriorityScheduler {

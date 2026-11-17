@@ -1,7 +1,7 @@
 
 package com.aeropath.engine;
 
-import com.aeropath.model.EmergencyRequest;
+import aeropath.EmergencyRequest;
 import java.util.Comparator;
 
 public class RequestComparator implements Comparator<EmergencyRequest> {
