@@ -13,7 +13,7 @@ public class ReportService {
         int available = 0;
         int onMission = 0;
         int charging = 0;
-        int maintenance = 0;̀
+        int maintenance = 0;
 
         double totalBattery = 0;
 
