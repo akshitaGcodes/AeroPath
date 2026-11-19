@@ -189,7 +189,8 @@ public class Main {
             menuItem(2, "Dispatch Next Mission");
             menuItem(3, "Complete Mission");
             menuItem(4, "View Flight History");
-            menuItem(5, "Logout", ERR);
+            menuItem(5, "Generate Drone Fleet Report");
+            menuItem(6, "Logout", ERR);
 
             line();
             prompt("   Enter choice: ");
@@ -200,25 +201,35 @@ public class Main {
                 case 1:
                     service.displayDroneFleet(drones);
                     break;
+
                 case 2:
                     Mission mission = service.dispatchNextMission(drones);
                     if (mission != null) {
                         activeMissions.add(mission);
                     }
                     break;
+
                 case 3:
                     completeMission();
                     break;
+
                 case 4:
                     service.displayFlightLogs();
                     break;
+
                 case 5:
+                    ReportService reportService = new ReportService();
+                    reportService.generateFleetReport(drones);
+                    break;
+
+                case 6:
                     success("Logged out.");
                     break;
+
                 default:
                     error("Invalid choice.");
             }
-        } while (choice != 5);
+        } while (choice != 6);
     }
 
     static void requesterMenu() {
