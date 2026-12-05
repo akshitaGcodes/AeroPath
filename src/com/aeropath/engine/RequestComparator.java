@@ -14,14 +14,12 @@ public class RequestComparator implements Comparator<EmergencyRequest> {
         double scoreA = a.calculateScore(now);
         double scoreB = b.calculateScore(now);
 
-        // Higher priority score should come first
         int result = Double.compare(scoreB, scoreA);
 
         if (result != 0) {
             return result;
         }
 
-        // If scores are equal, older request comes first
         return Long.compare(
             a.getSubmittedAtMillis(),
             b.getSubmittedAtMillis()

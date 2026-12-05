@@ -6,8 +6,6 @@ import java.util.*;
 
 public class Main {
 
-    // ---------- Terminal colours (256-colour palette) ----------
-    // Theme: deep slate + aqua/teal as the main colour, soft purple as the accent.
     static final String RESET = "\u001B[0m";
     static final String BOLD = "\u001B[1m";
 
@@ -24,7 +22,6 @@ public class Main {
     static final String ORANGE = "\u001B[38;5;209m";   // for HIGH priority
     static final String YELLOW = "\u001B[38;5;221m";   // for MEDIUM priority
 
-    // Banner gradient: aqua -> blue -> purple
     static final String G1 = "\u001B[38;5;87m";
     static final String G2 = "\u001B[38;5;81m";
     static final String G3 = "\u001B[38;5;75m";
@@ -36,8 +33,6 @@ public class Main {
     static List<Mission> activeMissions = new ArrayList<>();
     static MissionService service;
     static int requestCounter = 1;
-
-    // ---------- Formatting methods ----------
 
     static void line() {
         System.out.println(BORDER + "+" + "-".repeat(48) + "+" + RESET);
@@ -72,18 +67,15 @@ public class Main {
         System.out.print(BOLD + ACCENT + message + RESET + TITLE);
     }
 
-    // Menu option: purple number, light text
     static void menuItem(int number, String text) {
         menuItem(number, text, TEXT);
     }
 
-    // Menu option with a custom text colour (used for Logout / Exit)
     static void menuItem(int number, String text, String textColor) {
         System.out.println("   " + BOLD + ACCENT + "[" + number + "]" + RESET
                 + "  " + textColor + text + RESET);
     }
 
-    // Label + value row (used for mission details)
     static void infoRow(String label, String value, String valueColor) {
         System.out.println("   " + PRIMARY + String.format("%-12s", label) + MUTED + ": "
                 + valueColor + value + RESET);
@@ -105,8 +97,6 @@ public class Main {
         System.out.println("        " + OK + BOLD + "[*] SYSTEM STATUS: ONLINE" + RESET
                 + MUTED + "   |   " + RESET + ACCENT + "FLEET READY" + RESET);
     }
-
-    // ---------- Main ----------
 
     public static void main(String[] args) {
 
@@ -176,8 +166,6 @@ public class Main {
 
         sc.close();
     }
-
-    // ---------- Menus ----------
 
     static void controllerMenu() {
         int choice;
@@ -360,8 +348,6 @@ public class Main {
         } while (choice != 2);
     }
 
-    // ---------- Actions ----------
-
     static void submitRequest() {
 
         heading("New Emergency Request");
@@ -516,8 +502,6 @@ public class Main {
         error("Drone not found.");
         return null;
     }
-
-    // ---------- Input helpers ----------
 
     static int readInt() {
         try {

@@ -1,6 +1,5 @@
 package aeropath;
 
-/** CREATED -> DISPATCHED -> IN_FLIGHT -> DELIVERED -> COMPLETED, with ABORTED allowed from the early states. */
 public enum MissionStatus 
 {
     CREATED, DISPATCHED, IN_FLIGHT, DELIVERED, COMPLETED, ABORTED;
@@ -17,7 +16,7 @@ public enum MissionStatus
             case DELIVERED:  
               return next == COMPLETED;
             default:         
-              return false; // COMPLETED and ABORTED are terminal
+              return false; 
         }
     }
 }

@@ -11,8 +11,6 @@ public class MaintenanceStaff extends User
     {
         super(username, passwordHash, Role.MAINTENANCE_STAFF);
     }
-
-    //useless - to do 
     @Override
     public Set<Permission> getPermissions() {
         return EnumSet.of(Permission.VIEW_TELEMETRY, Permission.MANAGE_MAINTENANCE);

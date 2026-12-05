@@ -12,7 +12,6 @@ public class MedicalOfficer extends User
         super(username, passwordHash, Role.MEDICAL_OFFICER);
     }
 
-    //TO USE U WILL HAVE TO SET UP ISKE FUNCS PLUS CLASSES 
     @Override
     public Set<Permission> getPermissions() {
         return EnumSet.of(Permission.SUBMIT_REQUEST, Permission.VIEW_TELEMETRY);

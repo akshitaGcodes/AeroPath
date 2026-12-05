@@ -31,8 +31,7 @@ public abstract class User
     }
 
     public abstract Set<Permission> getPermissions();
-
-    /** Menu entries for this role. */
+    
     public abstract List<String> getMenuOptions();
 
     public boolean can(Permission permission) 
