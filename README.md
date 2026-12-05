@@ -1,193 +1,147 @@
-# AeroPath: Emergency Medical Drone Delivery Planner & Simulator
+# AeroPath: Emergency Drone Fleet Management System
 
-AeroPath is a Java-based command-line platform designed to plan, schedule, route, and simulate autonomous emergency medical drone deliveries. Built around core Computer Science principles and Object-Oriented Design, AeroPath automates emergency supply missions—such as transporting blood, antivenoms, vaccines, or cardiac defibrillators—from request ingestion to live telemetry tracking.
+**Roads delay. Emergencies don't. AeroPath sends the right drone, first.**
 
------
+AeroPath is a Java command-line simulator for dispatching emergency medical drone deliveries (blood, antivenom, vaccines and similar supplies). It ranks requests by medical urgency, checks that a drone can carry the load and fly the round trip safely, picks the drone, plans the route, and monitors flights live.
 
-## 1. Overview & Problem Statement
-
-In emergency healthcare, delivery times for critical medical supplies are often compromised by urban road congestion, geographic obstacles, or remote terrain. AeroPath addresses key issues in emergency aerial logistics:
-
-* **Intelligent Prioritization:** Replaces simple first-come-first-served scheduling with a dynamic priority queue that prevents request starvation.
-
-
-* **Automated Feasibility Engine:** Pre-validates candidate drones based on payload capacity, battery limits, discharge rates, and safety margins before launch.
-
-
-* **Graph-Based Optimal Routing:** Evaluates flight corridors using Dijkstra's and A* pathfinding algorithms on spatial adjacency graphs.
-
-
-* **Multithreaded Concurrent Tracking:** Simulates live flight dynamics, position progress, ETAs, and real-time battery drain concurrently.
-
-
-* **Role-Based Access Control (RBAC):** Enforces fine-grained permissions for Medical Officers, Dispatchers, Operators, Maintenance Staff, and Administrators.
-
-
+> **Status:** working software simulation (Phase 1). It does not control physical drones or use real GPS. See [Project status](#project-status) for exactly what works today and what is planned.
 
 ---
 
-## 2. System Architecture
+## Why this exists
 
-AeroPath uses a clean layered architecture designed for strict separation of concerns. Phase 1 implements a lightweight CLI shell on top of the business engine with CSV-based data access.
+In emergencies, supplies often miss their time window because roads are slow and dispatch is first-come, first-served. A critical blood request can wait behind a routine delivery, and nothing automatically checks that a drone can actually complete the mission. AeroPath makes urgency, feasibility and route a single, explainable decision.
+
+## What it does
+
+1. **Takes a request** (item, weight, priority, destination).
+2. **Prioritises** it with a priority queue.
+3. **Filters drones** that are available and pass payload and battery checks.
+4. **Selects a drone** and **plans the route** with Dijkstra's algorithm.
+5. **Creates and dispatches a mission**, then **completes it**, updating battery and flight hours.
+6. **Logs the flight** to CSV, **flags maintenance**, and **reports fleet status**.
+7. **Simulates live telemetry** for several drones at once (progress, distance, ETA, battery).
+
+### Sample output
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│  Presentation Layer (CLI Shell)                             │
-│  Menus, input handling, console & telemetry formatting      │
-├─────────────────────────────────────────────────────────────┤
-│  Business Logic Layer                                       │
-│  Priority Scheduler · Feasibility Engine · Graph Engine     │
-│  Pathfinders (Dijkstra/A*) · Simulation Manager (Telemetry) │
-├─────────────────────────────────────────────────────────────┤
-│  Data Access Layer (DAO Interfaces & CSV Loaders)           │
-│  CSV File Persistence & Logging                             │
-└─────────────────────────────────────────────────────────────┘
-  Domain Models & Custom Exceptions (Shared across all layers)
-
+Mission dispatched successfully!
+Mission ID: M20
+Request: R2 [CRITICAL] blood -> L2 (2.0 kg)
+Drone: D2
+Route: Path: [L1 (Base), L2 (Hospital)], Total distance: 5.0
+Status: DISPATCHED
 ```
 
 ---
 
-## 3. Core Logic & Algorithmic Foundations
+## How decisions are made
 
-### A. Priority Scheduling Algorithm
-
-Emergency medical requests are processed inside a priority queue driven by an urgency evaluation:
-
-* **Priority Tiers:** CRITICAL (Blood, Antivenom), HIGH (Vaccines, Defibrillators), MEDIUM (Surgical Supplies), and LOW (Routine Pharmaceuticals).
-
-
-* **Anti-Starvation Decay:** Incorporates submission timestamps so that older, lower-tier requests are not indefinitely postponed while ensuring urgent medical tiers take precedence.
-
-
-
-### B. Drone Selection & Feasibility Engine
-
-Candidate drones must be available and meet two mandatory pre-flight conditions:
-
-1. **Payload Capacity:** The request weight must not exceed the drone's maximum rated payload capacity.
-
-
-2. **Battery & Energy Requirements:** The drone's current battery must cover the round-trip distance, taking into account base flight consumption, payload drag during the outbound leg, empty return drag, and a 15% safety reserve.
-
-
-
-When multiple drones qualify, the engine selects the best drone by scoring remaining battery percentage, payload efficiency, and proximity to the request location.
-
-### C. Graph Routing Engine (Dijkstra & A*)
-
-The spatial flight corridor network is modeled as a weighted directed graph where nodes represent geographic locations and edges represent flight paths:
-
-* **Dijkstra's Algorithm:** Computes the guaranteed shortest path across the graph using edge relaxation on a Min-Heap priority queue.
-
-
-* **A* Search Algorithm:** Accelerates pathfinding toward a target destination by incorporating an admissible Euclidean distance heuristic.
-
-
-
-### D. Multithreaded Telemetry Simulation
-
-Active flight missions execute asynchronously on dedicated background simulation threads. During each tick interval, the engine updates and streams key telemetry metrics:
-
-* Total distance traveled and flight progress percentage
-
-
-* Real-time estimated time of arrival (ETA) based on cruising speed
-
-
-* Continuous battery depletion based on distance and load
-
-
+| Decision | Rule |
+|---|---|
+| **Who goes first** | `score = priority weight x 1000 + seconds waited`. Weights: CRITICAL 4, HIGH 3, MEDIUM 2, LOW 1. Example: CRITICAL waiting 20 s (4020) beats HIGH waiting 100 s (3100). |
+| **Can it carry it?** | `payload <= drone max payload` |
+| **Can it get back safely?** | `energy = 2.0 + d x (1.2 + 0.8 x payloadKg) + d x 1.2`, and `battery >= energy + 15` (percent) |
+| **Which drone?** | Among available, feasible drones: the one with the **highest battery** |
+| **Which route?** | Dijkstra's shortest path over the location graph (A* is implemented and tested separately, using a Euclidean heuristic) |
+| **Maintenance** | Due after **20 flights** or **50 flight hours** since last service |
+| **Telemetry** | `distance += speed x dt`, `progress = distance / total`, `ETA = remaining / speed`, battery drains with distance and load |
 
 ---
 
-## 4. Roles and Permissions Matrix
+## Project status
 
-Access control is strictly enforced via Role-Based Access Control (RBAC):
+| Area | Status |
+|---|---|
+| Priority scheduling, feasibility checks, drone selection | Working |
+| Dijkstra routing in the dispatch flow | Working |
+| A* pathfinding | Implemented, tested separately (not used in dispatch) |
+| Mission lifecycle (CREATED, DISPATCHED, IN_FLIGHT, DELIVERED, COMPLETED) | Working. `ABORTED` exists but no abort flow yet |
+| Multithreaded telemetry | Working as a standalone simulation (`SimulationTest`), not yet wired into the main menu flow |
+| Flight history, maintenance rules, fleet report | Working (CSV logs) |
+| Role menus (Fleet Controller, Emergency Requester, Drone Operator, Maintenance Staff, Hospital/Recipient) | Working as role-specific menus |
+| Login and permission enforcement (RBAC) | **Not yet.** Roles and permissions are modelled, but menus are chosen from a role picker and permissions are not enforced |
+| Database, GUI, real GPS and hardware | Planned |
 
-| System Role | Request Ingestion | Dispatch / Launch | Live Telemetry | Maintenance | Admin Controls |
-| --- | --- | --- | --- | --- | --- |
-| **Medical Officer** | Yes | No | Read-Only | No | No |
-| **Dispatcher** | Yes | Yes | Full | No | No |
-| **Drone Operator** | No | Yes | Full | No | No |
-| **Maintenance Staff** | No | No | Read-Only | Full | No |
-| **Admin** | Yes | Yes | Full | Full | Full |
+Known limitations: the request queue is not re-ordered as waiting time grows (Java's `PriorityQueue` does not re-heapify), drone selection uses battery only, and the demo map is small (3 locations, 2 drones, defined in `Main.java`).
 
 ---
 
-## 5. Current Project Structure (Phase 1 CLI)
+## Project structure
 
 ```
-aeropath/
-├── pom.xml
+AeroPath/
 ├── README.md
-├── data/                      # CSV input data & runtime logs
-│   ├── locations.csv
-│   ├── edges.csv
-│   ├── drones.csv
-│   ├── users.csv
-│   └── item_types.csv
+├── LICENSE
+├── flight_logs.csv                  # flight history written at runtime
+├── docs/
+│   ├── Aeropath Final Report.pdf    # full report: maths, modules, screenshots
+│   ├── Aeropath_java_synopsis.pdf
+│   └── AeroPath_Pitch.pptx
 └── src/
-    ├── main/java/com/aeropath/
-    │   ├── Main.java
-    │   ├── model/             # Enums, Drone, Location, EmergencyRequest, Mission, User roles
-    │   ├── exception/         # Domain exception hierarchy (Battery, Payload, Route, Mission)
-    │   ├── engine/            # PriorityScheduler, FeasibilityEngine, DroneSelector, Config
-    │   ├── graph/             # Graph, Edge, PathFinder, Dijkstra, AStar
-    │   ├── simulation/        # TelemetryTask, SimulationManager, TelemetryListener
-    │   ├── service/           # MissionService, AuthService, AccessControl, MaintenanceService
-    │   ├── data/              # DAO interfaces & CSV implementations
-    │   └── cli/               # CliApp, InputHelper, ConsolePrinter, TelemetryPrinter
-    └── test/java/com/aeropath/ # JUnit unit & integration tests
-
+    ├── aeropath/                    # domain model
+    │   ├── Drone, Mission, EmergencyRequest, Location, FlightLog
+    │   ├── Priority, DroneStatus, MissionStatus, Role, Permission (enums)
+    │   ├── User + Admin, Dispatcher, MedicalOfficer, DroneOperator, MaintenanceStaff
+    │   ├── graph/                   # Graph, Edge, PathFinder, DijkstraPathFinder, AStarPathFinder
+    │   └── simulation/              # TelemetryTask, SimulationManager, TelemetryListener
+    └── com/aeropath/
+        ├── engine/                  # Main (CLI), PriorityScheduler, RequestComparator,
+        │                            # FeasibilityEngine, DroneSelector, MissionService,
+        │                            # FlightLogService, MaintenanceService, ReportService
+        └── exceptions/              # InsufficientBatteryException
 ```
 
 ---
 
-## 6. Getting Started
+## Getting started
 
-### Prerequisites
+**Requirements:** JDK 17 or newer. No other dependencies.
 
-* JDK 17 or higher
-* Apache Maven 3.8+
-* Git
+Run these from the repository root (so `flight_logs.csv` is created and read there).
 
-### Build & Run
+**macOS / Linux**
 
 ```bash
-# Clone repository
-git clone <repository-url>
-cd aeropath
+mkdir -p out
+javac -d out $(find src -name "*.java")
+java -cp out com.aeropath.engine.Main
+```
 
-# Build project
-mvn clean package
+**Windows (PowerShell)**
 
-# Run from repository root (to access data/ directory)
-java -cp target/classes com.aeropath.Main
+```powershell
+mkdir out
+Get-ChildItem -Recurse src -Filter *.java | ForEach-Object { $_.FullName } > sources.txt
+javac -d out "@sources.txt"
+java -cp out com.aeropath.engine.Main
+```
 
-# Execute JUnit test suite
-mvn test
+### Try the demo
 
+1. Choose **[2] Emergency Requester**, submit a request (for example `blood`, `2` kg, CRITICAL, destination `L2`), then log out.
+2. Choose **[1] Fleet Controller**, then **[2] Dispatch Next Mission**.
+3. Choose **[3] Complete Mission** to finish the flight, then view **Flight History** or **Generate Drone Fleet Report**.
+4. Choose **[4] Maintenance Staff** to recharge a drone or run maintenance.
+
+### Other runnable demos
+
+```bash
+java -cp out aeropath.simulation.SimulationTest   # two drones flying at once, live telemetry
+java -cp out aeropath.graph.GraphTest             # routing check
 ```
 
 ---
 
-## 7. Future Scope & Roadmap (Phase 2 — Planned ~6 Months Out)
+## Roadmap
 
-Phase 1 focuses exclusively on establishing the core CLI, in-memory data structures, CSV logging, and algorithmic engines. Phase 2 extends the platform by expanding interfaces without altering core business logic:
-
-1. **Database & Persistence Layer:** Replace CSV implementations with JDBC DAO persistence backed by a relational database (SQLite/H2 for local testing, migrating to MySQL for production).
-
-
-2. **Graphical User Interface (GUI):** Implement an interactive desktop dashboard using JavaFX / Swing for visual mission control, live map grids, role management, and interactive analytics.
+1. **Foundations:** database (MySQL or PostgreSQL) and a REST API, real authentication with enforced permissions, automated tests, and a live-map dashboard.
+2. **Realism:** real coordinates and multiple depots, weather and no-fly zones, calibrated energy model, weighted drone scoring, queue re-ranking, mission abort.
+3. **Real drones:** MAVLink integration with PX4 / ArduPilot simulation first, then supervised hardware tests.
+4. **Deployment:** regulation-compliant pilot on a single hospital route with a human in the loop.
 
 
-3. **Advanced Analytics & Reporting:** Real-time reporting on fleet flight hours, maintenance alert tracking, route efficiency metrics, and telemetry logging.
-
-
-
----
 
 ## License
 
-MIT License
+MIT. See [LICENSE](LICENSE).
