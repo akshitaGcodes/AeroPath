@@ -22,6 +22,23 @@ In emergencies, supplies often miss their time window because roads are slow and
 6. **Logs the flight** to CSV, **flags maintenance**, and **reports fleet status**.
 7. **Simulates live telemetry** for several drones at once (progress, distance, ETA, battery).
 
+## Web-Based User Interface
+
+AeroPath includes a dedicated HTML-based web interface developed to make the system more intuitive, accessible and visually engaging.
+The interface extends the project beyond its original command-line experience by presenting its core concepts through a graphical web experience.
+
+UI Highlights
+Interactive Dashboard: A visual overview of emergency requests, drone fleet information and mission-related statistics.
+Mission Monitoring: A dedicated interface for presenting mission information, delivery progress and operational status.
+Emergency Request Interface: A structured visual experience for exploring medical delivery requests and their priorities.
+Drone Fleet Visualization: A graphical representation of drone availability and operational information.
+Intelligent Dispatch Visualization: Presents the decision-making process involving request priority, drone feasibility and route selection.
+Route Planning Interface: Visualizes the concept of shortest-path routing across the demo location network.
+Flight History and Maintenance: Provides a visual presentation of flight records and drone maintenance information.
+The UI follows AeroPath's visual identity, using a futuristic, aviation-inspired design language aligned with the project's branding.
+
+Important: The web interface is currently a frontend demonstration. The Java command-line application remains the implementation of the dispatch logic, scheduling algorithms, feasibility engine, mission management and CSV-based logging. The frontend is not yet connected to the Java backend through an API.
+
 ### Sample output
 
 ```
@@ -140,6 +157,37 @@ java -cp out aeropath.graph.GraphTest             # routing check
 3. **Real drones:** MAVLink integration with PX4 / ArduPilot simulation first, then supervised hardware tests.
 4. **Deployment:** regulation-compliant pilot on a single hospital route with a human in the loop.
 
+## Future Roadmap
+
+1. Foundations
+
+Integrate the HTML frontend with the Java backend.
+Develop a REST API.
+Introduce MySQL or PostgreSQL database integration.
+Implement real authentication and enforced role-based permissions.
+Add automated testing.
+Develop an integrated live-map dashboard.
+
+2. Improved Operational Realism
+
+Real geographical coordinates and multiple depots.
+Weather conditions and no-fly zones.
+Calibrated drone energy models.
+Weighted drone selection based on multiple parameters.
+Dynamic request queue re-ranking.
+Mission abort functionality.
+
+3. Physical Drone Integration
+
+MAVLink integration.
+PX4 / ArduPilot simulation.
+Supervised hardware testing.
+
+4. Real-World Deployment
+
+Regulation-compliant pilot deployment.
+Initial implementation on a single hospital route.
+Human-supervised emergency medical deliveries.
 
 
 ## License
