@@ -1,10 +1,40 @@
-# AeroPath: Emergency Drone Fleet Management System
+<div align="center">
+
+# AeroPath
+
+### Emergency Drone Fleet Management System
 
 **Roads delay. Emergencies don't. AeroPath sends the right drone, first.**
 
-AeroPath is a Java command-line simulator for dispatching emergency medical drone deliveries (blood, antivenom, vaccines and similar supplies). It ranks requests by medical urgency, checks that a drone can carry the load and fly the round trip safely, picks the drone, plans the route, and monitors flights live.
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-000000?logo=vercel&logoColor=white)](https://aeropath-tau.vercel.app/)
+![Java](https://img.shields.io/badge/Java-17%2B-ED8B00?logo=openjdk&logoColor=white)
+![Phase](https://img.shields.io/badge/Phase_1-Software_Simulation-9b72ed)
+![License](https://img.shields.io/badge/License-MIT-green)
+
+[Live Demo](#live-demo) · [How it works](#how-decisions-are-made) · [Run the Java app](#getting-started) · [Project status](#project-status) · [Roadmap](#roadmap)
+
+</div>
+
+---
+
+AeroPath is a Java command-line simulator for dispatching emergency medical drone deliveries (blood, antivenom, vaccines and similar supplies). It ranks requests by medical urgency, checks that a drone can carry the load and fly the round trip safely, picks the drone, plans the route, and monitors flights live. A browser-based dashboard demo accompanies it.
 
 > **Status:** working software simulation (Phase 1). It does not control physical drones or use real GPS. See [Project status](#project-status) for exactly what works today and what is planned.
+
+Built for **NovaStark Hacks 2026** (HealthTech track) at Jaypee Institute of Information Technology, Noida.
+
+## Table of contents
+
+- [Why this exists](#why-this-exists)
+- [What it does](#what-it-does)
+- [Live demo](#live-demo)
+- [How decisions are made](#how-decisions-are-made)
+- [Project status](#project-status)
+- [Project structure](#project-structure)
+- [Getting started](#getting-started)
+- [Roadmap](#roadmap)
+- [Team](#team)
+- [License](#license)
 
 ---
 
@@ -22,24 +52,6 @@ In emergencies, supplies often miss their time window because roads are slow and
 6. **Logs the flight** to CSV, **flags maintenance**, and **reports fleet status**.
 7. **Simulates live telemetry** for several drones at once (progress, distance, ETA, battery).
 
-## Web-Based User Interface
-
-AeroPath includes a dedicated HTML-based web interface developed to make the system more intuitive, accessible and visually engaging.
-The interface extends the project beyond its original command-line experience by presenting its core concepts through a graphical web experience.
-
-UI Highlights
-1. Interactive Dashboard: A visual overview of emergency requests, drone fleet information and mission-related statistics.
-2. Mission Monitoring: A dedicated interface for presenting mission information, delivery progress and operational status.
-3. Emergency Request Interface: A structured visual experience for exploring medical delivery requests and their priorities.
-4. Drone Fleet Visualization: A graphical representation of drone availability and operational information.
-5. Intelligent Dispatch Visualization: Presents the decision-making process involving request priority, drone feasibility and route selection.
-6. Route Planning Interface: Visualizes the concept of shortest-path routing across the demo location network.
-7. Flight History and Maintenance: Provides a visual presentation of flight records and drone maintenance information.
-   
-The UI follows AeroPath's visual identity, using a futuristic, aviation-inspired design language aligned with the project's branding.
-
-Important: The web interface is currently a frontend demonstration. The Java command-line application remains the implementation of the dispatch logic, scheduling algorithms, feasibility engine, mission management and CSV-based logging. The frontend is not yet connected to the Java backend through an API.
-
 ### Sample output
 
 ```
@@ -50,6 +62,62 @@ Drone: D2
 Route: Path: [L1 (Base), L2 (Hospital)], Total distance: 5.0
 Status: DISPATCHED
 ```
+
+---
+
+## Live demo
+
+<div align="center">
+
+### [Open the AeroPath web demo](https://aeropath-tau.vercel.app/)
+
+</div>
+
+The demo is a single self-contained HTML file ([`src/Simulated_UI/Aeropath_demo.html`](src/Simulated_UI/Aeropath_demo.html)) with a futuristic, aviation-inspired command-centre design. No install and no build step: it runs entirely in the browser.
+
+> **Important:** the web interface is a **frontend demonstration**. It does not call the Java backend, control drones, or show real GPS or sensor data. The Java command-line application remains the implementation of the dispatch logic, scheduling, feasibility engine, mission management and CSV logging. Demo values (fleet specs, distances, queue) are illustrative.
+
+### What you can do in the demo
+
+| Page | What it shows |
+|---|---|
+| **Overview** | Fleet snapshot, priority-ordered request queue, fleet readiness, recent activity, and the five-step AeroPath workflow |
+| **Live Mission Control** | Schematic network of Base, Hospital and Clinic, mission details and a mission register |
+| **Emergency Requests** | Create, search and filter requests by priority and status, with the urgency score shown per request |
+| **Drone Fleet** | Per-drone battery, payload, speed, flight hours and maintenance state, with Recharge and Perform maintenance actions |
+| **Dispatch Engine** | Pick a request and run the feasibility check; see which drones pass or fail and why, then dispatch |
+| **Route Planner** | Shortest-path lookup across the three-location graph, with the route highlighted |
+| **Flight History** | Searchable log of completed demo missions with CSV export |
+| **Maintenance** | Service thresholds (20 flights or 50 flight hours) and a Service action |
+| **Analytics & Reports** | Battery levels, priority mix, fleet utilisation |
+| **System Architecture** | Layered overview of the Java application and algorithms used |
+| **About AeroPath** | Project profile, implemented versus planned scope, and team |
+
+**Try this (about 30 seconds):**
+
+1. Open **Emergency Requests** and click **Create emergency request** (for example blood, 2 kg, CRITICAL, destination L2).
+2. Go to **Dispatch Engine**, select the request and click **Run feasibility & dispatch**.
+3. Open **Live Mission Control** and click **Complete demo mission**, then check **Flight History**.
+
+Changes are kept in your browser's local storage. Use **Reset demo data** on the Overview page to return to the sample state.
+
+### Run the demo locally
+
+Open `src/Simulated_UI/Aeropath_demo.html` in any modern browser. Fonts load from Google Fonts, so an internet connection gives the intended look (the page still works offline with fallback fonts).
+
+### Deploy your own copy to Vercel
+
+1. Push this repository to GitHub and import it in [Vercel](https://vercel.com/new).
+2. Set **Root Directory** to `src/Simulated_UI`.
+3. Set **Framework Preset** to **Other**. Leave the build and output settings empty (it is a static page).
+4. Deploy. Without extra config your demo is served at `/Aeropath_demo.html`.
+5. To serve it from the root URL (`/`), add a `vercel.json` inside `src/Simulated_UI/`:
+
+   ```json
+   {
+     "rewrites": [{ "source": "/", "destination": "/Aeropath_demo.html" }]
+   }
+   ```
 
 ---
 
@@ -65,6 +133,8 @@ Status: DISPATCHED
 | **Maintenance** | Due after **20 flights** or **50 flight hours** since last service |
 | **Telemetry** | `distance += speed x dt`, `progress = distance / total`, `ETA = remaining / speed`, battery drains with distance and load |
 
+These are simulation rules, not certified flight-safety calculations.
+
 ---
 
 ## Project status
@@ -77,11 +147,12 @@ Status: DISPATCHED
 | Mission lifecycle (CREATED, DISPATCHED, IN_FLIGHT, DELIVERED, COMPLETED) | Working. `ABORTED` exists but no abort flow yet |
 | Multithreaded telemetry | Working as a standalone simulation (`SimulationTest`), not yet wired into the main menu flow |
 | Flight history, maintenance rules, fleet report | Working (CSV logs) |
-| Role menus (Fleet Controller, Emergency Requester, Drone Operator, Maintenance Staff, Hospital/Recipient) | Working as role-specific menus |
+| Role menus (Fleet Controller, Emergency Requester, Drone Operator, Maintenance Staff, Hospital/Recipient) | Working as role-specific menus in the CLI |
 | Login and permission enforcement (RBAC) | **Not yet.** Roles and permissions are modelled, but menus are chosen from a role picker and permissions are not enforced |
-| Database, GUI, real GPS and hardware | Planned |
+| Web dashboard | Frontend demo only, with its own in-browser state. **Not connected to the Java backend** |
+| Database, REST API, real GPS and hardware | Planned |
 
-Known limitations: the request queue is not re-ordered as waiting time grows (Java's `PriorityQueue` does not re-heapify), drone selection uses battery only, and the demo map is small (3 locations, 2 drones, defined in `Main.java`).
+**Known limitations:** the request queue is not re-ordered as waiting time grows (Java's `PriorityQueue` does not re-heapify), drone selection uses battery only, and the demo map is small (3 locations, 2 drones, defined in `Main.java`). The web demo uses illustrative fleet and distance values that differ from the Java defaults.
 
 ---
 
@@ -91,12 +162,15 @@ Known limitations: the request queue is not re-ordered as waiting time grows (Ja
 AeroPath/
 ├── README.md
 ├── LICENSE
+├── to do.txt                        # working status and next steps
 ├── flight_logs.csv                  # flight history written at runtime
 ├── docs/
 │   ├── Aeropath Final Report.pdf    # full report: maths, modules, screenshots
 │   ├── Aeropath_java_synopsis.pdf
 │   └── AeroPath_Pitch.pptx
 └── src/
+    ├── Simulated_UI/
+    │   └── Aeropath_demo.html       # single-file web dashboard demo (frontend only)
     ├── aeropath/                    # domain model
     │   ├── Drone, Mission, EmergencyRequest, Location, FlightLog
     │   ├── Priority, DroneStatus, MissionStatus, Role, Permission (enums)
@@ -135,7 +209,7 @@ javac -d out "@sources.txt"
 java -cp out com.aeropath.engine.Main
 ```
 
-### Try the demo
+### Try the CLI demo
 
 1. Choose **[2] Emergency Requester**, submit a request (for example `blood`, `2` kg, CRITICAL, destination `L2`), then log out.
 2. Choose **[1] Fleet Controller**, then **[2] Dispatch Next Mission**.
@@ -153,43 +227,25 @@ java -cp out aeropath.graph.GraphTest             # routing check
 
 ## Roadmap
 
-1. **Foundations:** database (MySQL or PostgreSQL) and a REST API, real authentication with enforced permissions, automated tests, and a live-map dashboard.
-2. **Realism:** real coordinates and multiple depots, weather and no-fly zones, calibrated energy model, weighted drone scoring, queue re-ranking, mission abort.
-3. **Real drones:** MAVLink integration with PX4 / ArduPilot simulation first, then supervised hardware tests.
-4. **Deployment:** regulation-compliant pilot on a single hospital route with a human in the loop.
+| Phase | Focus | Planned work |
+|---|---|---|
+| **1. Foundations** | Make it a real system | Connect the web dashboard to the Java engine through a REST API, add a database (MySQL or PostgreSQL), real authentication with enforced permissions, automated tests, and a live-map dashboard |
+| **2. Realism** | Make it believable | Real coordinates and multiple depots, weather and no-fly zones, calibrated energy model, weighted drone scoring, queue re-ranking, mission abort |
+| **3. Real drones** | Leave the simulator | MAVLink integration with PX4 / ArduPilot simulation first, then supervised hardware tests |
+| **4. Deployment** | Real-world pilot | Regulation-compliant pilot on a single hospital route with a human in the loop |
 
-## Future Roadmap
+---
 
-1. Foundations
+## Team
 
-Integrate the HTML frontend with the Java backend.
-Develop a REST API.
-Introduce MySQL or PostgreSQL database integration.
-Implement real authentication and enforced role-based permissions.
-Add automated testing.
-Develop an integrated live-map dashboard.
+**Team AeroPath** (Team ID BDA0F5), NovaStark Hacks 2026, Jaypee Institute of Information Technology, Noida.
 
-2. Improved Operational Realism
+- Akshita Gupta
+- Deepanshi Goswami
+- Madhav Kansal
+- Priyan Saxena
 
-Real geographical coordinates and multiple depots.
-Weather conditions and no-fly zones.
-Calibrated drone energy models.
-Weighted drone selection based on multiple parameters.
-Dynamic request queue re-ranking.
-Mission abort functionality.
-
-3. Physical Drone Integration
-
-MAVLink integration.
-PX4 / ArduPilot simulation.
-Supervised hardware testing.
-
-4. Real-World Deployment
-
-Regulation-compliant pilot deployment.
-Initial implementation on a single hospital route.
-Human-supervised emergency medical deliveries.
-
+Repository: [github.com/akshitaGcodes/AeroPath](https://github.com/akshitaGcodes/AeroPath)
 
 ## License
 
