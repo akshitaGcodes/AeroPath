@@ -28,13 +28,14 @@ AeroPath includes a dedicated HTML-based web interface developed to make the sys
 The interface extends the project beyond its original command-line experience by presenting its core concepts through a graphical web experience.
 
 UI Highlights
-Interactive Dashboard: A visual overview of emergency requests, drone fleet information and mission-related statistics.
-Mission Monitoring: A dedicated interface for presenting mission information, delivery progress and operational status.
-Emergency Request Interface: A structured visual experience for exploring medical delivery requests and their priorities.
-Drone Fleet Visualization: A graphical representation of drone availability and operational information.
-Intelligent Dispatch Visualization: Presents the decision-making process involving request priority, drone feasibility and route selection.
-Route Planning Interface: Visualizes the concept of shortest-path routing across the demo location network.
-Flight History and Maintenance: Provides a visual presentation of flight records and drone maintenance information.
+1. Interactive Dashboard: A visual overview of emergency requests, drone fleet information and mission-related statistics.
+2. Mission Monitoring: A dedicated interface for presenting mission information, delivery progress and operational status.
+3. Emergency Request Interface: A structured visual experience for exploring medical delivery requests and their priorities.
+4. Drone Fleet Visualization: A graphical representation of drone availability and operational information.
+5. Intelligent Dispatch Visualization: Presents the decision-making process involving request priority, drone feasibility and route selection.
+6. Route Planning Interface: Visualizes the concept of shortest-path routing across the demo location network.
+7. Flight History and Maintenance: Provides a visual presentation of flight records and drone maintenance information.
+   
 The UI follows AeroPath's visual identity, using a futuristic, aviation-inspired design language aligned with the project's branding.
 
 Important: The web interface is currently a frontend demonstration. The Java command-line application remains the implementation of the dispatch logic, scheduling algorithms, feasibility engine, mission management and CSV-based logging. The frontend is not yet connected to the Java backend through an API.
